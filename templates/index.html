@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard | Email Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="shell">
+  <header><a class="brand" href="/">◈ PhishGuard</a><span>CYBERSECURITY · NLP</span></header>
+  <section class="hero">
+    <p class="eyebrow">AI-POWERED EMAIL ANALYSIS</p>
+    <h1>Think before<br><em>you click.</em></h1>
+    <p>Analyze email text with a TF-IDF and Logistic Regression classification model.</p>
+  </section>
+  <section class="layout">
+    <div class="panel">
+      <h2>Inspect an email</h2>
+      <form method="post" action="/predict">
+        <label for="email_text">Email subject and body</label>
+        <textarea id="email_text" name="email_text" maxlength="20000" required
+          placeholder="Paste email content here...">{{ email_text }}</textarea>
+        <button type="submit">Analyze message →</button>
+      </form>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    </div>
+    <aside class="panel result" aria-live="polite">
+      {% if result %}
+        <p class="eyebrow">PREDICTION</p>
+        <h2>{{ result.label|title }}</h2>
+        <p class="score">{{ result.confidence }}%</p><p class="muted">Model confidence (not a guarantee)</p>
+        <h3>Class probabilities</h3>
+        {% for item in result.probabilities %}
+          <div class="prob"><div><span>{{ item.label|title }}</span><b>{{ item.score }}%</b></div>
+          <div class="bar"><span style="width:{{ item.score }}%"></span></div></div>
+        {% endfor %}
+      {% else %}
+        <div class="placeholder"><div class="symbol">⌑</div><p class="eyebrow">READY TO ANALYZE</p>
+          <h2>Your result<br>will appear here.</h2>
+          <p class="muted">Submit an email to see its predicted category and class probabilities.</p>
+        </div>
+      {% endif %}
+    </aside>
+  </section>
+  <footer><b>Educational prototype.</b> Predictions can be wrong. Do not treat a “safe” result as proof that a message is legitimate or use this tool as the sole basis for security decisions. Avoid submitting private or confidential emails.</footer>
+</main>
+</body>
+</html>
